@@ -6,6 +6,8 @@ MCP server for SQL migration checks, schema diffs, and industry guardrails — w
 
 中文说明见下方「中文速览」。
 
+📖 **Full call walkthrough (client setup, JSON-RPC examples, all tool schemas, troubleshooting):** [`docs/MCP调用示范.md`](https://github.com/hustxia/majiang-codegen/blob/main/docs/MCP调用示范.md)
+
 ![majiang-codegen-mcp demo](assets/demo.gif)
 
 ## Quick start (zero config)
