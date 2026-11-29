@@ -1,6 +1,8 @@
 # majiang-codegen-mcp
 
-MCP server for SQL migration checks and schema diffs — works standalone in Claude Code / Cursor, and (M2) as a gateway to the [Majiang CodeGen](https://github.com/hustxia/majiang-codegen) platform.
+MCP server for SQL migration checks, schema diffs, and industry guardrails — works standalone in Claude Code / Cursor, and as a gateway to the [Majiang CodeGen](https://github.com/hustxia/majiang-codegen) platform.
+
+中文说明见下方「中文速览」。
 
 ## Quick start (zero config)
 
@@ -17,7 +19,7 @@ Add to your `claude_desktop_config.json` / `.mcp.json` — no token, no database
 }
 ```
 
-## Tools (M1)
+## Tools
 
 ### `sql_migrate_check`
 
@@ -38,9 +40,37 @@ These rules were extracted from the Majiang CodeGen project's own CI incidents (
 
 Compares two schema DDLs (file path or inline text): added/dropped tables, added/removed columns, column type changes. Useful as a contract check before/after code generation.
 
-## Gateway tools (M2, coming)
+### `ddl_guard`
 
-`codegen_spec_save` / `codegen_spec_confirm` / `codegen_converge_run` / `codegen_pipeline_run` / `codegen_pipeline_status` — proxy to a self-hosted Majiang CodeGen platform's `/mcp` endpoint (set `CODEGEN_URL` and `CODEGEN_TOKEN` env vars).
+Guardrail review with two inputs, both optional:
+
+- **Requirement text / module list + industry**: applies 28 industry rules (4 industries × 7) exported from the Majiang CodeGen guardrail seed — foundation-blacklist keywords, sensitive-data redlines, event-center prerequisites, external-boundary items, and clarify questions. `COMBO` conflict rules turn into errors once you provide clarify answers via `answers`.
+- **Full DDL**: static contract checks — audit columns declared explicitly (`create_time` etc. are provided by the platform's BaseEntity), status/remark column coverage ≥85%, minimum 8 columns per table, snake_case naming.
+
+Example: pass `industry: "cm_city"` with a description mentioning "渣土车 GPS 轨迹入库" and the tool flags the blacklisted pattern plus the missing event-center prerequisite, and asks the `Q_DEVICE` clarify question.
+
+## Gateway tools (self-hosted)
+
+`codegen_spec_save` / `codegen_spec_confirm` / `codegen_converge_run` / `codegen_pipeline_run` / `codegen_pipeline_status` — proxy to a self-hosted Majiang CodeGen platform's `/mcp` endpoint. Set these env vars to enable them:
+
+```json
+{
+  "mcpServers": {
+    "majiang-codegen": {
+      "command": "npx",
+      "args": ["-y", "majiang-codegen-mcp"],
+      "env": { "CODEGEN_URL": "http://localhost:8080", "CODEGEN_TOKEN": "<platform token>" }
+    }
+  }
+}
+```
+
+## 中文速览
+
+- `sql_migrate_check`：SQL 迁移静态体检，规则全部来自真实 CI 翻车（1060 裸加列 / 1146 字典序 / 1050 重跑 / 建库语句 / DELIMITER）。
+- `table_diff`：两份 schema 的结构契约对比。
+- `ddl_guard`：需求文本 + DDL 双输入护栏体检，内置 28 条行业规则（村务/城管/种植/园区）与 DDL 静态契约。
+- 配置 `CODEGEN_URL`/`CODEGEN_TOKEN` 后，追加 5 个 `codegen_*` 平台网关工具，在 Claude Code / Cursor 中直接驱动自部署的生成流水线。
 
 ## Local development
 

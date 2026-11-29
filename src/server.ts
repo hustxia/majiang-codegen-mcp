@@ -11,6 +11,9 @@ import { join } from "node:path";
 import { z } from "zod";
 import { checkMigrations, type SqlFile } from "./tools/sql-migrate-check.js";
 import { diffSchemas, parseDdl, renderDiff, type TableSchema } from "./tools/table-diff.js";
+import { checkDdl, checkSystem, renderGuardReport, type DdlGuardInput } from "./tools/ddl-guard.js";
+import { CodegenGateway, PLATFORM_TOOLS } from "./tools/codegen-proxy.js";
+import rulesFile from "./rules/guardrail-rules.json" with { type: "json" };
 
 function renderFindings(name: string, findings: ReturnType<typeof checkMigrations>): string {
   const errors = findings.filter((f) => f.severity === "error").length;
@@ -86,6 +89,50 @@ async function main(): Promise<void> {
       }
     }
   );
+
+  server.tool(
+    "ddl_guard",
+    "需求文本 + DDL 双输入的护栏体检：28 条行业规则（基座黑名单/敏感字段/边界外接）+ DDL 静态契约（审计列撞名、状态列覆盖率、命名规范）。",
+    {
+      industry: z.enum(["gov_affairs", "cm_city", "agr_crop", "park_park"]).optional().describe("行业（不填则用全行业规则）"),
+      systemName: z.string().optional().describe("系统名称"),
+      description: z.string().optional().describe("系统描述/需求文本"),
+      moduleNames: z.array(z.string()).optional().describe("计划生成的模块清单"),
+      ddl: z.string().optional().describe("全量建表 DDL（提供时执行 DDL 契约检查）"),
+      answers: z.record(z.string()).optional().describe("澄清问题答案，key=questionCode（如 Q_DEVICE=含直连设备）"),
+    },
+    async (args) => {
+      const input: DdlGuardInput = args;
+      const findings = [...checkSystem(rulesFile.rules, input)];
+      if (args.ddl) findings.push(...checkDdl(args.ddl));
+      return { content: [{ type: "text", text: renderGuardReport(input, findings) }] };
+    }
+  );
+
+  const gatewayUrl = process.env.CODEGEN_URL;
+  if (gatewayUrl) {
+    const gateway = new CodegenGateway({
+      url: gatewayUrl,
+      token: process.env.CODEGEN_TOKEN,
+      timeoutMs: Number(process.env.CODEGEN_TIMEOUT_MS ?? 120000),
+    });
+    for (const t of PLATFORM_TOOLS) {
+      const shape: Record<string, z.ZodTypeAny> = {};
+      const required = new Set(t.argsSchema.required as readonly string[]);
+      for (const [key, def] of Object.entries(t.argsSchema.properties)) {
+        const base = def.type === "integer" ? z.number().int() : def.type === "boolean" ? z.boolean() : z.string();
+        shape[key] = required.has(key) ? base.describe(def.description ?? "") : base.optional().describe(def.description ?? "");
+      }
+      const name = t.name;
+      server.tool(name, t.description, shape, async (callArgs) => {
+        try {
+          return { content: [{ type: "text", text: await gateway.callTool(name, callArgs as Record<string, unknown>) }] };
+        } catch (e) {
+          return { content: [{ type: "text", text: e instanceof Error ? e.message : String(e) }], isError: true };
+        }
+      });
+    }
+  }
 
   await server.connect(new StdioServerTransport());
   // stdio 模式下服务就绪后静默等待请求，不向 stdout 打任何日志。

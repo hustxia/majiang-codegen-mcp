@@ -25,6 +25,13 @@ export interface SchemaDiff {
 const TABLE_RE = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?\s*\(/gi;
 const SKIP_LINE =
   /^\s*(PRIMARY\s+KEY|UNIQUE\s+(?:KEY|INDEX)|KEY|INDEX|CONSTRAINT|FULLTEXT|SPATIAL)\b/i;
+const COL_RE = /`?(\w+)`?\s+([A-Za-z]+(?:\s*\([^)]*\))?)/g;
+/** 行内扫描时跳过的 SQL 关键字（避免把 NOT NULL / DEFAULT 识别成列） */
+const SQL_KEYWORDS = new Set([
+  "NOT", "NULL", "DEFAULT", "PRIMARY", "UNIQUE", "KEY", "CONSTRAINT", "CHECK",
+  "COMMENT", "REFERENCES", "ON", "ENGINE", "CHARACTER", "COLLATE", "AUTO_INCREMENT",
+  "CURRENT_TIMESTAMP", "NOW", "IF",
+]);
 
 /** 归一化类型：折叠空白、小写化、去掉反引号 */
 function normalizeType(raw: string): string {
@@ -50,9 +57,13 @@ export function parseDdl(sql: string): TableSchema[] {
     const columns = new Map<string, string>();
     for (const line of body.split("\n")) {
       if (SKIP_LINE.test(line)) continue;
-      const cm = line.match(/^\s*`?(\w+)`?\s+([A-Za-z]+(?:\s*\([^)]*\))?)/);
-      if (!cm) continue;
-      columns.set(cm[1], normalizeType(cm[2]));
+      COL_RE.lastIndex = 0;
+      let cm: RegExpExecArray | null;
+      while ((cm = COL_RE.exec(line)) !== null) {
+        const [, name, type] = cm;
+        if (SQL_KEYWORDS.has(name.toUpperCase())) continue;
+        columns.set(name, normalizeType(type));
+      }
     }
     tables.push({ name, columns });
   }
