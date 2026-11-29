@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 以环境变量传入 npm token 完成发布；token 只写入临时文件并在退出时删除，不落盘到仓库。
+# 以环境变量传入 npm token 完成发布；token 全程只在内存中，不写入任何文件。
 #
-# 用法（ BASh / Git Bash ）：
+# 用法（ Bash / Git Bash ）：
 #   NPM_TOKEN=npm_xxxxxxxx bash scripts/publish-with-token.sh
 #
 # Windows PowerShell：
@@ -14,16 +14,15 @@ if [[ -z "${NPM_TOKEN:-}" ]]; then
   exit 1
 fi
 
-TMP_NPMRC="$(mktemp)"
-trap 'rm -f "$TMP_NPMRC"' EXIT
-printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$TMP_NPMRC"
-export NPM_CONFIG_USERCONFIG="$TMP_NPMRC"
+# npm 支持 NPM_CONFIG_<配置名> 环境变量；scoped registry 的 key 含 / 和 :，
+# 无法用 shell 的 export 赋值，所以通过 env 命令逐次传给需要鉴权的调用。
+NPM_AUTH=(env "NPM_CONFIG_//registry.npmjs.org/:_authToken=${NPM_TOKEN}" npm)
 
 echo "==> 1/4 登录身份"
-npm whoami
+"${NPM_AUTH[@]}" whoami
 
 echo "==> 2/4 包名查重"
-if npm view majiang-codegen-mcp version >/dev/null 2>&1; then
+if "${NPM_AUTH[@]}" view majiang-codegen-mcp version >/dev/null 2>&1; then
   echo "包名已被占用（可能已发布），终止。"
   exit 1
 fi
@@ -33,6 +32,6 @@ npm run build
 npm test
 
 echo "==> 4/4 发布"
-npm publish --access public
+"${NPM_AUTH[@]}" publish --access public
 
 echo "完成。验证：npx -y majiang-codegen-mcp"
