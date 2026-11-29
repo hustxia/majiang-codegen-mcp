@@ -1,0 +1,44 @@
+{
+  "name": "majiang-codegen-mcp",
+  "version": "0.1.0",
+  "description": "MCP server: SQL migration static checks, DDL diff, and gateway to the Majiang CodeGen platform (Spring Boot 3 + Vue code generator).",
+  "license": "MulanPSL-2.0",
+  "type": "module",
+  "bin": {
+    "majiang-codegen-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test src/__tests__/*.test.ts",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hustxia/majiang-codegen-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "code-generation",
+    "sql-migration",
+    "ddl",
+    "spring-boot",
+    "claude-code",
+    "cursor"
+  ]
+}
