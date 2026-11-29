@@ -1,0 +1,42 @@
+name: publish npm
+
+# 两种触发方式：
+#   1. 手动：Actions → publish npm → Run workflow
+#   2. 打 tag：git tag v0.1.0 && git push github v0.1.0
+#
+# 认证二选一（无需改本文件）：
+#   A. 仓库 Settings → Secrets and variables → Actions → 新建 NPM_TOKEN（npm access token）
+#   B. npmjs.com 上给 majiang-codegen-mcp 配置 Trusted Publisher（本 workflow 已声明 id-token: write）
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write   # npm Trusted Publishing (OIDC) 需要
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      # npm >= 11.5.1 才支持 OIDC trusted publishing
+      - run: npm install -g npm@latest
+
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
