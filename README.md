@@ -1,8 +1,12 @@
-# majiang-codegen-mcp
+# majiang-codegen-mcp — SQL Migration Linter & DDL Guardrail MCP Server
 
-MCP server for SQL migration checks, schema diffs, and industry guardrails — works standalone in Claude Code / Cursor, and as a gateway to the [Majiang CodeGen](https://github.com/hustxia/majiang-codegen) platform.
+[![npm](https://img.shields.io/badge/npm-majiang--codegen--mcp-red.svg)](https://www.npmjs.com/package/majiang-codegen-mcp) [![tests 33](https://img.shields.io/badge/tests-33%20passing-green.svg)](https://github.com/hustxia/majiang-codegen-mcp/actions) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](https://license.coscl.org.cn/MulanPSL2)
+
+MCP server for SQL migration checks, schema diffs, and industry guardrails — works standalone in Claude Code / Cursor / Cline / Trae, and as a gateway to the [Majiang CodeGen](https://github.com/hustxia/majiang-codegen) platform. Built from real CI incidents: MySQL 1060 duplicate column, 1146 lexicographic version-order traps, 1050 table-exists — **deterministic rules first, LLM reasoning second**.
 
 中文说明见下方「中文速览」。
+
+![majiang-codegen-mcp demo](assets/demo.gif)
 
 ## Quick start (zero config)
 
@@ -18,6 +22,8 @@ Add to your `claude_desktop_config.json` / `.mcp.json` — no token, no database
   }
 }
 ```
+
+> npm package publishing in progress — until it appears on the registry, use the [source build](#local-development) (Node ≥20).
 
 ## Tools
 
@@ -72,11 +78,15 @@ Example: pass `industry: "cm_city"` with a description mentioning "渣土车 GPS
 - `ddl_guard`：需求文本 + DDL 双输入护栏体检，内置 28 条行业规则（村务/城管/种植/园区）与 DDL 静态契约。
 - 配置 `CODEGEN_URL`/`CODEGEN_TOKEN` 后，追加 5 个 `codegen_*` 平台网关工具，在 Claude Code / Cursor 中直接驱动自部署的生成流水线。
 
+## Discover
+
+`MCP server` · `model context protocol` · `SQL migration lint` · `idempotent DDL` · `DDL guardrails` · `schema diff` · `AI coding agent` · `Claude Code` · `Cursor` · `code review` · `MySQL 1060/1146/1050` · `code generation`
+
 ## Local development
 
 ```bash
 npm install
-npm test        # node --test via tsx
+npm test        # node --test via tsx  (33 cases)
 npm run build   # tsc -> dist/
 node dist/server.js
 ```
