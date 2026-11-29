@@ -25,7 +25,7 @@ Add to your `claude_desktop_config.json` / `.mcp.json` — no token, no database
 }
 ```
 
-> npm package publishing in progress — until it appears on the registry, use the [source build](#local-development) (Node ≥20).
+> Published on npm as `majiang-codegen-mcp@0.1.0` — the config above works out of the box (Node ≥20). Source build is still available below for contributors.
 
 ## Tools
 
