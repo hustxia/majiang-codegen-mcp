@@ -10,7 +10,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [[ -z "${NPM_TOKEN:-}" ]]; then
-  echo "缺少 NPM_TOKEN 环境变量。请先执行 npm token create（需 publish 权限）获取 token。"
+  echo "缺少 NPM_TOKEN 环境变量。"
+  echo "请在网页生成 granular token（CLI 已无法创建 classic token）："
+  echo "  1. 打开 https://www.npmjs.com/settings/<你的用户名>/tokens"
+  echo "  2. Generate New Token → Granular Access Token"
+  echo "  3. 勾选 Bypass two-factor authentication"
+  echo "  4. Packages and scopes 选 Read and write (publish and stage)"
+  echo "  5. Select packages 选 All packages（首次发布时包还不存在，下拉里选不到）"
+  echo "  6. 设有效期（如 90 天）→ Generate Token → 立即复制（只显示一次）"
   exit 1
 fi
 

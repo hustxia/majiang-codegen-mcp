@@ -5,7 +5,8 @@ name: publish npm
 #   2. 打 tag：git tag v0.1.0 && git push github v0.1.0
 #
 # 认证二选一（无需改本文件）：
-#   A. 仓库 Settings → Secrets and variables → Actions → 新建 NPM_TOKEN（npm access token）
+#   A. npmjs.com → Access Tokens → 生成 Granular Access Token（Read and write: publish and stage，
+#      首次发布选 All packages，勾 Bypass 2FA）→ 存入仓库 Secret NPM_TOKEN
 #   B. npmjs.com 上给 majiang-codegen-mcp 配置 Trusted Publisher（本 workflow 已声明 id-token: write）
 
 on:
