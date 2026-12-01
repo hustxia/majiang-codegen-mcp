@@ -39,9 +39,13 @@ function loadSqlFiles(dir: string): SqlFile[] {
 }
 
 async function main(): Promise<void> {
+  // stdio 模式下 stdout 是 JSON-RPC 通道，回链提示只能走 stderr（不影响 MCP 协议）
+  console.error("[majiang-codegen-mcp] Harness for AI-generated code — 8 stages + 3 human gates + evidence bundle");
+  console.error("[majiang-codegen-mcp] GitHub: https://github.com/hustxia/majiang-codegen  |  Star it if useful");
+
   const server = new McpServer({
     name: "majiang-codegen-mcp",
-    version: "0.1.0",
+    version: "0.2.0",
   });
 
   server.tool(

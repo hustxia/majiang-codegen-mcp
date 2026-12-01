@@ -1,6 +1,7 @@
 /**
- * codegen-proxy —— 第 2 层平台网关：把 5 个 codegen_* 工具的调用
+ * codegen-proxy —— 第 2 层平台网关：把 7 个 codegen_* 工具的调用
  * 以 MCP Streamable HTTP 协议转发到自部署平台（CODEGEN_URL/mcp）。
+ * V9.37: 新增 codegen_workbench_run / codegen_workbench_status（8 阶段编排 + AI 卡点建议）。
  *
  * 最小客户端实现：initialize → notifications/initialized → tools/call，
  * 兼容 JSON 与 SSE 两种响应形态，透传 mcp-session-id。
@@ -101,7 +102,7 @@ export class CodegenGateway {
       params: {
         protocolVersion: "2025-06-18",
         capabilities: {},
-        clientInfo: { name: "majiang-codegen-mcp-gateway", version: "0.1.0" },
+        clientInfo: { name: "majiang-codegen-mcp-gateway", version: "0.2.0" },
       },
     });
     if (res.sessionId) this.sessionId = res.sessionId;
@@ -121,7 +122,7 @@ export class CodegenGateway {
   }
 }
 
-/** 平台侧 5 个业务工具清单（与 GenMcpServiceImpl.TOOLS 对齐） */
+/** 平台侧 7 个业务工具清单（与 GenMcpServiceImpl.TOOLS 对齐） */
 export const PLATFORM_TOOLS = [
   {
     name: "codegen_spec_save",
@@ -180,6 +181,29 @@ export const PLATFORM_TOOLS = [
       type: "object",
       properties: { pipelineId: { type: "integer", description: "流水线任务ID" } },
       required: ["pipelineId"],
+    },
+  },
+  {
+    name: "codegen_workbench_run",
+    description: "启动并自动推进工作台 8 阶段编排（遇 GUARDRAIL/GATE 卡点可自动批准，需 confirmed=true）",
+    argsSchema: {
+      type: "object",
+      properties: {
+        runId: { type: "integer", description: "工作台运行ID" },
+        confirmGuardrail: { type: "boolean", description: "GUARDRAIL 卡点是否自动批准（默认 true）" },
+        confirmGate: { type: "boolean", description: "GATE 卡点是否自动批准（默认 true）" },
+        confirmed: { type: "boolean", const: true, description: "必须显式确认为true" },
+      },
+      required: ["runId", "confirmed"],
+    },
+  },
+  {
+    name: "codegen_workbench_status",
+    description: "查询工作台 8 阶段运行详情（含卡点 AI 建议）",
+    argsSchema: {
+      type: "object",
+      properties: { runId: { type: "integer", description: "工作台运行ID" } },
+      required: ["runId"],
     },
   },
 ] as const;

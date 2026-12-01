@@ -1,7 +1,7 @@
 {
   "name": "majiang-codegen-mcp",
-  "version": "0.1.0",
-  "description": "MCP server: SQL migration static checks, DDL diff, and gateway to the Majiang CodeGen platform (Spring Boot 3 + Vue code generator).",
+  "version": "0.2.0",
+  "description": "Harness for AI-generated code: deterministic SQL/DDL guardrails + gateway to Majiang CodeGen (8-stage orchestration, 3 human gates, evidence bundle).",
   "license": "MulanPSL-2.0",
   "type": "module",
   "bin": {
@@ -27,6 +27,10 @@
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   },
+  "homepage": "https://github.com/hustxia/majiang-codegen#readme",
+  "bugs": {
+    "url": "https://github.com/hustxia/majiang-codegen/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hustxia/majiang-codegen-mcp.git"
@@ -34,6 +38,10 @@
   "keywords": [
     "mcp",
     "mcp-server",
+    "agent-harness",
+    "code-review",
+    "evidence-bundle",
+    "deterministic",
     "code-generation",
     "sql-migration",
     "ddl",

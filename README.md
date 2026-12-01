@@ -1,8 +1,12 @@
-# majiang-codegen-mcp — SQL Migration Linter & DDL Guardrail MCP Server
+# majiang-codegen-mcp — Harness for AI-generated code
 
 [![npm](https://img.shields.io/badge/npm-majiang--codegen--mcp-red.svg)](https://www.npmjs.com/package/majiang-codegen-mcp) [![tests 33](https://img.shields.io/badge/tests-33%20passing-green.svg)](https://github.com/hustxia/majiang-codegen-mcp/actions) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](https://license.coscl.org.cn/MulanPSL2)
 
-MCP server for SQL migration checks, schema diffs, and industry guardrails — works standalone in Claude Code / Cursor / Cline / Trae, and as a gateway to the [Majiang CodeGen](https://github.com/hustxia/majiang-codegen) platform. Built from real CI incidents: MySQL 1060 duplicate column, 1146 lexicographic version-order traps, 1050 table-exists — **deterministic rules first, LLM reasoning second**.
+**Give AI-generated code a harness: 8 stages + 3 human gates + a replayable evidence bundle.** This MCP server ships the deterministic half — SQL migration checks, DDL guardrails, schema diffs — and can proxy 7 tools to the [码匠 CodeGen](https://github.com/hustxia/majiang-codegen) platform (Spec → guardrail → generation → gate → inspection → converge → signature).
+
+> ⭐ If this saves you a day of CRUD, [star the platform repo](https://github.com/hustxia/majiang-codegen) — it's the only place the full harness lives.
+
+Built from real CI incidents: MySQL 1060 duplicate column, 1146 lexicographic version-order traps, 1050 table-exists — **deterministic rules first, LLM reasoning second**. Works standalone in Claude Code / Cursor / Cline / Trae.
 
 中文说明见下方「中文速览」。
 
@@ -25,7 +29,7 @@ Add to your `claude_desktop_config.json` / `.mcp.json` — no token, no database
 }
 ```
 
-> Published on npm as `majiang-codegen-mcp@0.1.0` — the config above works out of the box (Node ≥20). Source build is still available below for contributors.
+> Published on npm as `majiang-codegen-mcp@0.2.0` — the config above works out of the box (Node ≥20). Source build is still available below for contributors.
 
 ## Tools
 
@@ -59,7 +63,7 @@ Example: pass `industry: "cm_city"` with a description mentioning "渣土车 GPS
 
 ## Gateway tools (self-hosted)
 
-`codegen_spec_save` / `codegen_spec_confirm` / `codegen_converge_run` / `codegen_pipeline_run` / `codegen_pipeline_status` — proxy to a self-hosted Majiang CodeGen platform's `/mcp` endpoint. Set these env vars to enable them:
+`codegen_spec_save` / `codegen_spec_confirm` / `codegen_converge_run` / `codegen_pipeline_run` / `codegen_pipeline_status` / **`codegen_workbench_run`** / **`codegen_workbench_status`** — proxy to a self-hosted Majiang CodeGen platform's `/mcp` endpoint. The two `codegen_workbench_*` tools (v0.2.0) drive the full 8-stage orchestration with AI suggestions at the guardrail/gate human gates. Set these env vars to enable them:
 
 ```json
 {
@@ -78,7 +82,7 @@ Example: pass `industry: "cm_city"` with a description mentioning "渣土车 GPS
 - `sql_migrate_check`：SQL 迁移静态体检，规则全部来自真实 CI 翻车（1060 裸加列 / 1146 字典序 / 1050 重跑 / 建库语句 / DELIMITER）。
 - `table_diff`：两份 schema 的结构契约对比。
 - `ddl_guard`：需求文本 + DDL 双输入护栏体检，内置 28 条行业规则（村务/城管/种植/园区）与 DDL 静态契约。
-- 配置 `CODEGEN_URL`/`CODEGEN_TOKEN` 后，追加 5 个 `codegen_*` 平台网关工具，在 Claude Code / Cursor 中直接驱动自部署的生成流水线。
+- 配置 `CODEGEN_URL`/`CODEGEN_TOKEN` 后，追加 7 个 `codegen_*` 平台网关工具，在 Claude Code / Cursor 中直接驱动自部署的生成流水线（含 v0.2.0 新增的 8 阶段工作台编排与 AI 卡点建议）。
 
 ## Discover
 
