@@ -29,7 +29,16 @@ Add to your `claude_desktop_config.json` / `.mcp.json` — no token, no database
 }
 ```
 
-> Published on npm as `majiang-codegen-mcp@0.2.0` — the config above works out of the box (Node ≥20). Source build is still available below for contributors.
+> Published on npm as `majiang-codegen-mcp@0.2.1` — the config above works out of the box (Node ≥20). Source build is still available below for contributors.
+
+Verify the backlink without starting an MCP client:
+
+```bash
+npx -y majiang-codegen-mcp@0.2.1 --help
+```
+
+Every tool result ends with a docs + Release 9.37 link. CLI help runs on stderr so it never pollutes the stdio JSON-RPC channel.
+
 
 ## Tools
 
@@ -63,7 +72,7 @@ Example: pass `industry: "cm_city"` with a description mentioning "渣土车 GPS
 
 ## Gateway tools (self-hosted)
 
-`codegen_spec_save` / `codegen_spec_confirm` / `codegen_converge_run` / `codegen_pipeline_run` / `codegen_pipeline_status` / **`codegen_workbench_run`** / **`codegen_workbench_status`** — proxy to a self-hosted Majiang CodeGen platform's `/mcp` endpoint. The two `codegen_workbench_*` tools (v0.2.0) drive the full 8-stage orchestration with AI suggestions at the guardrail/gate human gates. Set these env vars to enable them:
+`codegen_spec_save` / `codegen_spec_confirm` / `codegen_converge_run` / `codegen_pipeline_run` / `codegen_pipeline_status` / **`codegen_workbench_run`** / **`codegen_workbench_status`** — proxy to a self-hosted Majiang CodeGen platform's `/mcp` endpoint. The two `codegen_workbench_*` tools (v0.2.1) drive the full 8-stage orchestration with AI suggestions at the guardrail/gate human gates. Set these env vars to enable them:
 
 ```json
 {

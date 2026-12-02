@@ -1,6 +1,6 @@
 {
   "name": "majiang-codegen-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Harness for AI-generated code: deterministic SQL/DDL guardrails + gateway to Majiang CodeGen (8-stage orchestration, 3 human gates, evidence bundle).",
   "license": "MulanPSL-2.0",
   "type": "module",

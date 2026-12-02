@@ -15,6 +15,12 @@ import { checkDdl, checkSystem, renderGuardReport, type DdlGuardInput } from "./
 import { CodegenGateway, PLATFORM_TOOLS } from "./tools/codegen-proxy.js";
 import rulesFile from "./rules/guardrail-rules.json" with { type: "json" };
 
+const REPO_URL = "https://github.com/hustxia/majiang-codegen";
+const BACKLINK = `\n\n— Harness docs: ${REPO_URL}#readme | Release 9.37: ${REPO_URL}/releases/tag/9.37`;
+function withBacklink(text: string): string {
+  return text + BACKLINK;
+}
+
 function renderFindings(name: string, findings: ReturnType<typeof checkMigrations>): string {
   const errors = findings.filter((f) => f.severity === "error").length;
   const warns = findings.filter((f) => f.severity === "warn").length;
@@ -39,13 +45,33 @@ function loadSqlFiles(dir: string): SqlFile[] {
 }
 
 async function main(): Promise<void> {
+  const argv = process.argv.slice(2);
+  if (argv.includes("--version") || argv.includes("-v")) {
+    console.error("majiang-codegen-mcp 0.2.1");
+    return;
+  }
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.error([
+      "majiang-codegen-mcp 0.2.1 — Harness for AI-generated code",
+      "Usage: majiang-codegen-mcp [--help | --version]",
+      "",
+      "No arguments: start the stdio MCP server (Claude Code / Cursor / Cline / Trae).",
+      "Local tools: sql_migrate_check, table_diff, ddl_guard",
+      "Gateway tools (need CODEGEN_URL + CODEGEN_TOKEN): 7 codegen_* tools",
+      "",
+      `Docs: ${REPO_URL}#readme`,
+      `Release 9.37: ${REPO_URL}/releases/tag/9.37`,
+      `npm: https://www.npmjs.com/package/majiang-codegen-mcp`,
+    ].join("\n"));
+    return;
+  }
   // stdio 模式下 stdout 是 JSON-RPC 通道，回链提示只能走 stderr（不影响 MCP 协议）
   console.error("[majiang-codegen-mcp] Harness for AI-generated code — 8 stages + 3 human gates + evidence bundle");
   console.error("[majiang-codegen-mcp] GitHub: https://github.com/hustxia/majiang-codegen  |  Star it if useful");
 
   const server = new McpServer({
     name: "majiang-codegen-mcp",
-    version: "0.2.0",
+    version: "0.2.1",
   });
 
   server.tool(
@@ -56,13 +82,13 @@ async function main(): Promise<void> {
       try {
         const files = loadSqlFiles(dir);
         if (!files.length) {
-          return { content: [{ type: "text", text: `目录 ${dir} 下没有 .sql 文件。` }] };
+          return { content: [{ type: "text", text: withBacklink(`目录 ${dir} 下没有 .sql 文件。`) }] };
         }
         return {
-          content: [{ type: "text", text: renderFindings(`目录 ${dir}（${files.length} 个脚本）`, checkMigrations(files)) }],
+          content: [{ type: "text", text: withBacklink(renderFindings(`目录 ${dir}（${files.length} 个脚本）`, checkMigrations(files))) }],
         };
       } catch (e) {
-        return { content: [{ type: "text", text: `读取失败: ${e instanceof Error ? e.message : String(e)}` }], isError: true };
+        return { content: [{ type: "text", text: withBacklink(`读取失败: ${e instanceof Error ? e.message : String(e)}`) }], isError: true };
       }
     }
   );
@@ -87,9 +113,9 @@ async function main(): Promise<void> {
       };
       try {
         const diff = diffSchemas(load(before, "before"), load(after, "after"));
-        return { content: [{ type: "text", text: renderDiff(diff) }] };
+        return { content: [{ type: "text", text: withBacklink(renderDiff(diff)) }] };
       } catch (e) {
-        return { content: [{ type: "text", text: e instanceof Error ? e.message : String(e) }], isError: true };
+        return { content: [{ type: "text", text: withBacklink(e instanceof Error ? e.message : String(e)) }], isError: true };
       }
     }
   );
@@ -109,7 +135,7 @@ async function main(): Promise<void> {
       const input: DdlGuardInput = args;
       const findings = [...checkSystem(rulesFile.rules, input)];
       if (args.ddl) findings.push(...checkDdl(args.ddl));
-      return { content: [{ type: "text", text: renderGuardReport(input, findings) }] };
+      return { content: [{ type: "text", text: withBacklink(renderGuardReport(input, findings)) }] };
     }
   );
 
@@ -130,9 +156,9 @@ async function main(): Promise<void> {
       const name = t.name;
       server.tool(name, t.description, shape, async (callArgs) => {
         try {
-          return { content: [{ type: "text", text: await gateway.callTool(name, callArgs as Record<string, unknown>) }] };
+          return { content: [{ type: "text", text: withBacklink(await gateway.callTool(name, callArgs as Record<string, unknown>)) }] };
         } catch (e) {
-          return { content: [{ type: "text", text: e instanceof Error ? e.message : String(e) }], isError: true };
+          return { content: [{ type: "text", text: withBacklink(e instanceof Error ? e.message : String(e)) }], isError: true };
         }
       });
     }
